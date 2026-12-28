@@ -38,6 +38,13 @@ body.menu #start{inset:0;width:auto;height:auto;transform:none;display:grid;just
 #training{margin-top:1.7vh;justify-content:space-between}
 #start #training button{background:none;border:none;color:#cde2fa;padding:1.05vh .28vw;font-weight:650;font-size:clamp(12px,1.02vw,17px);text-shadow:0 1px 6px #00102c}
 #start #training button:hover{color:var(--a)}
+#studio{text-align:center;margin-top:clamp(2px,1vh,12px)}
+#studio a{display:inline-flex;align-items:center;gap:.42em;padding:6px 10px;color:#d2e7ff;font-size:clamp(12px,.95vw,16px);font-weight:500;text-decoration:none;text-shadow:0 1px 5px #03122f}
+#studio strong,#studio span{color:var(--a)}
+#studio strong{letter-spacing:.025em;font-weight:750}
+#studio a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+#studio a:focus-visible{outline:2px solid var(--a);outline-offset:1px;border-radius:4px}
+@media(max-height:590px){#studio{margin:0}#studio a{padding:3px 8px}}
 dialog{width:min(480px,94vw);max-height:91vh;overflow:auto;padding:28px;background:linear-gradient(140deg,#112c48,#081628);border:1px solid #5f819c;border-radius:16px;touch-action:pan-y;color:#eef8ff}
 dialog::backdrop{background:#01091dcc;backdrop-filter:blur(6px)}
 dialog h2{font-size:32px;margin:8px 0 14px;letter-spacing:-.04em}

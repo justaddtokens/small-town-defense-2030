@@ -3,7 +3,9 @@ import argparse
 import os, pathlib, base64,subprocess,json
 args=argparse.ArgumentParser()
 args.add_argument('--site',action='store_true',help="Build the Workers site with local scores only")
-site=args.parse_args().site
+args.add_argument('--no-music',action='store_true',help="Omit the original soundtrack and keep sound effects")
+opts=args.parse_args()
+site=opts.site
 P=pathlib.Path(__file__).resolve().parent
 os.chdir(P)
 env=dict(os.environ)
@@ -15,12 +17,17 @@ code='\n'.join((P/'src'/f).read_text(encoding='utf8') for f in ('world.js','dist
 subprocess.run([exe,'--define:SHARED_SCORES='+('false' if site else 'true'),'--sourcefile=district.js','--bundle','--minify','--target=es2020','--legal-comments=inline','--outfile=vendor/game.js'],check=True,env=env,input=code.encode('utf8'))
 src=(P/'src/shell.html').read_text(encoding='utf8')
 src=src.replace('@STYLE@',(P/'src/title.css').read_text(encoding='utf8')).replace('@ART@',base64.b64encode((P/'assets/keyart.webp').read_bytes()).decode())
-src=src.replace('@LICENSE@',(P/'vendor/THREE-LICENSE.txt').read_text()).replace('@PANORAMA@',base64.b64encode((P/'assets/sky.png').read_bytes()).decode())
+notices="Small Town Defense 2030 code and voxel data\n"+(P/'LICENSE').read_text(encoding='utf8')
+notices+="\nArtwork, branding and original music excluded. Sound effects are CC0.\n"
+notices+="https://github.com/justaddtokens/small-town-defense-2030/blob/main/ASSETS.md\n\n"
+notices+=(P/'vendor/THREE-LICENSE.txt').read_text(encoding='utf8')
+src=src.replace('@LICENSE@',notices).replace('@PANORAMA@',base64.b64encode((P/'assets/sky.png').read_bytes()).decode())
 src=src.replace('@CITY@',base64.b64encode((P/'assets/city-faces.gz').read_bytes()).decode())
 src=src.replace('@LAYOUT@',(P/'assets/layout.json').read_text()).replace('@SOLIDS@',base64.b64encode((P/'assets/solids.gz').read_bytes()).decode())
 audio={f.stem:base64.b64encode(f.read_bytes()).decode() for f in sorted((P/'assets'/'sounds').glob('*.wav'))}
 if len(audio)!=12: raise ValueError('Incomplete audio pack')
-audio["score"]=base64.b64encode((P/"assets/sounds/score.mp3").read_bytes()).decode()
+if not opts.no_music:
+    audio["score"]=base64.b64encode((P/"assets/sounds/score.mp3").read_bytes()).decode()
 src=src.replace('@AUDIO@',json.dumps(audio,separators=(',',':')))
 src=src.replace('@GAME@',(P/'vendor/game.js').read_text(encoding='utf8').replace('</script','<\\/script'))
 if site:

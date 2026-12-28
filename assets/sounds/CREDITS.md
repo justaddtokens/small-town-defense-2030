@@ -2,7 +2,9 @@
 
 ## Music
 
-The project owner supplied the recording “Missile Command.mp3” for the soundtrack. The game bundles the original MP3 as score.mp3. The player loops it at 62.5 seconds and applies fades and volume changes at runtime. The effects licenses below apply only to the sound effects.
+The project owner created the soundtrack with Suno and supplied the recording for Small Town Defense 2030. The game bundles the original file as score.mp3 and loops it at 62.5 seconds. The code, prompt and sound effect licenses exclude this recording. No permission to separately distribute, sample, sublicense or commercially reuse the track is granted by this repository.
+
+For a separate release, replace the music or use **python build.py --no-music**. See [asset terms](../../ASSETS.md) for details.
 
 ## Effects
 

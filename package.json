@@ -1,5 +1,6 @@
 {
   "name": "small-town-defense-2030",
+  "license": "MIT",
   "private": true,
   "version": "0.1.0",
   "description": "Defend Foundry Heights through five waves in a destructible voxel town.",
@@ -10,7 +11,7 @@
     "start": "node server.mjs",
     "preview": "npm run build:site && wrangler dev",
     "check": "npm run build:site && wrangler deploy --dry-run",
-    "deploy": "npm run build:site && wrangler deploy --keep-vars"
+    "deploy": "node tools/publish.mjs"
   },
   "dependencies": {
     "three": "0.174.0"

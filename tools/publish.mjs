@@ -1,4 +1,4 @@
-// First publication from the owner's local checkout. Uses the CLI credential stores.
+// Release a reviewed GitHub commit to the existing Worker. No GitHub writes.
 import {spawnSync} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -10,7 +10,7 @@ process.chdir(root);
 const owner='justaddtokens', name='small-town-defense-2030';
 const repo=owner+'/'+name, repoUrl='https://github.com/'+repo;
 const wrangler='node_modules/wrangler/bin/wrangler.js';
-const gitAuth=['-c','credential.helper=','-c','credential.helper=!gh auth git-credential'];
+const liveUrl='https://small-town-defense-2030.x-games.workers.dev/';
 const env={...process.env,WRANGLER_HIDE_BANNER:'true',WRANGLER_SEND_METRICS:'false',NO_COLOR:'1'};
 function check(ok,message){if(!ok)throw Error(message)}
 function run(exe,args,options={}){
@@ -18,7 +18,7 @@ function run(exe,args,options={}){
   if(result.error) throw result.error;
   const out=(result.stdout||'').trim(), err=(result.stderr||'').trim();
   if(result.status!==0){
-    if(options.accept && options.accept.test(err+'\n'+out))return null;
+    if(options.allowLoggedOut && /"loggedIn"\s*:\s*false/.test(out+'\n'+err))return '{"loggedIn":false}';
     throw Error(err||out||exe+' failed, exit '+result.status);
   }
   return out;
@@ -28,52 +28,31 @@ const git=(...args)=>run('git',args);
 const wr=(args,opts)=>run(process.execPath,[wrangler,...args],opts);
 function ensureBuild(){
   check(existsSync(wrangler),'Run npm ci first to install the pinned build tools.');
-  check(git('branch','--show-current')==='main'&&!git('status','--porcelain'),'Use a clean, committed main branch.');
-  const remotes=git('remote').split(/\s+/);
-  if(remotes.includes('origin')){
-    for(const args of [[],['--push']]){
-      const url=git('remote','get-url',...args,'--all','origin');
-      check(url===repoUrl+'.git'||url===repoUrl,'Existing origin does not match '+repoUrl);
-    }
-  }
   const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'));
   check(config.name===name&&config.assets.directory==='./dist'&&config.workers_dev,'Unexpected Worker configuration.');
   run('python',['build.py','--site'],{live:true});
   wr(['deploy','--dry-run'],{live:true});
 }
-function signIn(){
-  const sw=run('gh',['auth','switch','--hostname','github.com','--user',owner],{accept:/./s});
-  if(sw===null){
-    console.log('Complete the GitHub CLI login as '+owner+'.');
-    run('gh',['auth','login','--hostname','github.com','--git-protocol','https','--web'],{live:true});
-  }
-  check(gh('api','user','--jq','.login').toLowerCase()===owner,'Wrong GitHub account. Expected '+owner+'.');
-}
-function privateRepo(){
-  const meta=JSON.parse(gh('api','repos/'+repo,'--jq','{name:.full_name,private:.private,push:.permissions.push}'));
-  check(meta.name.toLowerCase()===repo&&meta.private===true&&meta.push===true,'GitHub did not confirm a writable private repo.');
-}
-function publishGit(){
-  if(run('gh',['api','repos/'+repo,'--jq','.full_name'],{accept:/HTTP 404/})===null){
-    run('gh',['repo','create',repo,'--private','--description','Five minutes to defend the voxel town of Foundry Heights.'],{live:true});
-  }
-  privateRepo();
-  if(!git('remote').split(/\s+/).includes('origin'))git('remote','add','origin',repoUrl+'.git');
+function verifySource(){
+  check(git('branch','--show-current')==='main'&&!git('status','--porcelain'),'Use a clean, committed main branch.');
+  const origin=git('remote','get-url','--all','origin');
+  check([repoUrl,repoUrl+'.git','git@github.com:'+repo+'.git'].includes(origin),'Expected origin '+repoUrl);
+  check(gh('api','user','--jq','.login').toLowerCase()===owner,'Sign in to GitHub CLI as '+owner+' first.');
+  const meta=JSON.parse(gh('api','repos/'+repo,'--jq','{name:.full_name,admin:.permissions.admin}'));
+  check(meta.name.toLowerCase()===repo&&meta.admin===true,'Expected admin access to '+repo);
   const sha=git('rev-parse','HEAD');
-  const heads=git(...gitAuth,'ls-remote','--heads','origin');
-  check(!heads||heads.split('\n').some(row=>row.trim()===sha+'\trefs/heads/main'),
-    'The remote already has different work. Left it untouched.');
-  run('git',[...gitAuth,'push','--set-upstream','origin','main'],{live:true});
-  privateRepo();
-  check(gh('api','repos/'+repo+'/commits/main','--jq','.sha')===sha,'The remote commit could not be verified.');
-  console.log('Private repository verified: '+repoUrl+' @ '+sha.slice(0,10));
+  check(gh('api','repos/'+repo+'/commits/main','--jq','.sha')===sha,
+    'Local HEAD must equal GitHub main. Merge your PR and pull main before releasing.');
+  console.log('Verified GitHub main: '+repo+' @ '+sha.slice(0,10));
+  return sha;
 }
-async function publishCloudflare(){
-  if(wr(['whoami','--json'],{accept:/./s})===null){
+async function publishCloudflare(builtSha){
+  let user=JSON.parse(wr(['whoami','--json'],{allowLoggedOut:true}));
+  if(!user.loggedIn){
     console.log('Complete the Cloudflare CLI login.');
     wr(['login'],{live:true});
+    user=JSON.parse(wr(['whoami','--json']));
   }
-  const user=JSON.parse(wr(['whoami','--json']));
   check(user.loggedIn===true,'Cloudflare login was not completed.');
   if(!env.CLOUDFLARE_ACCOUNT_ID&&user.accounts?.length>1){
     const {createInterface}=await import('node:readline/promises');
@@ -85,14 +64,15 @@ async function publishCloudflare(){
       env.CLOUDFLARE_ACCOUNT_ID=user.accounts[n-1].id;
     }finally{rl.close()}
   }
-  const previous=wr(['deployments','list','--name',name,'--json'],{accept:/10007|10090|worker(s script)? (does not exist|not found)|service not found/i});
-  if(previous!==null && JSON.parse(previous)?.length!==0){
-    throw Error('A Worker with this name already exists. No overwrite attempted. Check its deployment before updating.');
-  }
-  const output=wr(['deploy','--keep-vars','--message','codex '+git('rev-parse','--short','HEAD')]);
+  // Refuse first-time deployments, including a missing Worker in the wrong account.
+  const deployments=JSON.parse(wr(['deployments','list','--name',name,'--json']));
+  check(Array.isArray(deployments)&&deployments.length>0,'Expected the existing Worker '+name+'. Check the Cloudflare account.');
+  const sha=verifySource();
+  check(sha===builtSha,'Checkout changed during release. Build again.');
+  const output=wr(['deploy','--keep-vars','--message','codex '+sha.slice(0,10)]);
   console.log(output);
   const url=output.match(/https:\/\/small-town-defense-2030\.[\w-]+\.workers\.dev\b/i)?.[0];
-  check(url,'Deployment returned no workers.dev URL. Check the Worker dashboard.');
+  check(url+'/'===liveUrl,'Unexpected deployment URL. Check the Worker dashboard.');
   const local=readFileSync('dist/index.html');
   for(let i=0;i<10;i++){
     if(i) await delay(3500);
@@ -106,17 +86,13 @@ async function publishCloudflare(){
   throw Error('Wrangler reported '+url+' but the served HTML could not be verified. Check that address before sharing.');
 }
 async function main(){
-  console.log('Target: private GitHub '+repo+' and public Cloudflare Worker '+name);
+  const args=process.argv.slice(2);
+  check(!args.length||(args.length===1&&args[0]==='--check'),'Usage: node tools/publish.mjs [--check]');
+  if(args.length)return ensureBuild();
+  console.log('Release target: '+repo+' main to '+liveUrl);
+  for(const host of ['api.github.com','api.cloudflare.com'])await lookup(host);
+  const sha=verifySource();
   ensureBuild();
-  if(process.argv.includes('--check'))return;
-  for(const host of ['api.github.com','github.com','api.cloudflare.com'])await lookup(host);
-  const previous=gh('auth','status','--json','hosts','--jq','.hosts["github.com"][]? | select(.active) | .login');
-  try{
-    signIn();
-    publishGit();
-  }finally{
-    if(previous&&previous!==owner)run('gh',['auth','switch','--hostname','github.com','--user',previous],{live:true});
-  }
-  await publishCloudflare();
+  await publishCloudflare(sha);
 }
 main().catch(e=>{console.error('Publication stopped: '+e.message);process.exitCode=1});

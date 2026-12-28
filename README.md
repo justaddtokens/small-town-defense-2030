@@ -1,5 +1,7 @@
 # Small Town Defense 2030 | Foundry Heights
 
+[Play in your browser](https://small-town-defense-2030.x-games.workers.dev/) · [Remix guide](ASSETS.md) · [MIT code license](LICENSE)
+
 Defend a miniature industrial town over five waves. Learn how it works with the [prompt collection](prompts/README.md), [standalone build prompt](prompts/Build-From-Zero.md) and [first building remix](prompts/Remix-Alder-49.md).
 
 ## Build from a checkout
@@ -14,15 +16,29 @@ npm start
 
 Open the local address printed by the server. For a quick look at the damage system, choose **Impact demo**. The 55-site town is built from the three baked data files in assets. Blender is optional for exploring the older prototypes.
 
-## First publication for the project owner
+## Share a change
 
-Run **Publish-2030.cmd** on Windows or **node tools/publish.mjs** from an online checkout after installing the dependencies. The launcher targets the private repository **justaddtokens/small-town-defense-2030** and a public **small-town-defense-2030** Worker. Sign in as justaddtokens through the GitHub CLI if prompted. The launcher verifies the GitHub identity and repository privacy, pushes main without force and checks the remote commit. It restores the previous active CLI account if it had to switch. Wrangler may ask for Cloudflare authentication.
+1. Fork the repository and create a branch for one change. The [Alder Apartments exercise](prompts/Remix-Alder-49.md) is a good first project.
+2. Build and play your version. For a visual change, capture a before and after view. For a gameplay change, describe how to reproduce it. See [Rebuild and verify](#rebuild-and-verify) for the test scripts.
+3. Open a pull request against **main**. Include the change, your test results, and the source and license of any new asset. Keep generated HTML, local databases, environment files and credentials out of commits.
 
-The launcher expects a new Worker. It stops if a deployment already exists. Use **node tools/publish.mjs --check** for a local build and dry run without publishing. Fork owners should change both target names before using the launcher.
+### Reuse and licensing
+
+The game code, voxel generator and baked town data use the [MIT license](LICENSE). The [teaching prompts](prompts/README.md) use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sound effects are CC0. The original soundtrack, artwork and branding have separate [asset terms](ASSETS.md).
+
+For a separate release, use your own branding, title art and sky. **python build.py --site --no-music** creates a static site without the song, retaining all 12 sound effects. Keep the license notices in the generated file.
 
 ## Cloudflare Workers
 
-Run *npm run check* for a static build and Wrangler dry run. *npm run preview* starts a local Workers preview. *npm run deploy* publishes dist/index.html using the authenticated Wrangler account. The static build keeps scores on the player's device and skips the shared leaderboard probe. The local Node server remains available for separate playtests. The Worker serves the bundled game, including the soundtrack. The source repository, tests and local database are excluded.
+Run **npm run check** for a static build and Wrangler dry run. **npm run preview** starts a local Workers preview. The site stores scores on the player's device. The Worker serves only dist/index.html, including the music by default. The local Node scoreboard and its database stay out of the deployment.
+
+### Official releases
+
+After merging changes, pull the latest **main** and run **npm run deploy** or **Publish-2030.cmd**. The release script checks the local branch, origin, GitHub CLI identity, admin permission and exact GitHub commit. It checks for an existing Worker in the selected Cloudflare account, deploys the game and compares the served page with the local build. It never pushes commits or changes repository visibility. Use **node tools/publish.mjs --check** to test the build offline.
+
+### Hosting your own version
+
+Choose your own Worker name in **wrangler.jsonc**, make the [asset changes](ASSETS.md), and build your version. Run **npx wrangler deploy --dry-run** and inspect dist/index.html before using **npx wrangler deploy** with your own Cloudflare account. The official release script is for the upstream project only.
 
 ## Windows quick start
 

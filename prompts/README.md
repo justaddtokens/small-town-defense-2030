@@ -1,5 +1,7 @@
 # Choose a starting point
 
+The prompts in this directory are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit [Just Add Tokens](https://github.com/justaddtokens/small-town-defense-2030/tree/main/prompts), link to the license, and describe any changes. See [asset terms](../ASSETS.md) for the game files.
+
 Each link opens one complete prompt. Copy the full file, including the checks. On GitHub, the Raw view gives you plain text. Use a coding agent with file and terminal access for the programming exercises. Only the two repository exercises need the existing project.
 
 | I want to… | Prompt | Where to start |
