@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+*.sqlite*
+*.db
+*.log
+*.pyc
+__pycache__/
+*.zip
+vendor/game.js
+Small-Town-Defense-2030.html
+Release-2030/
+.DS_Store
+Thumbs.db

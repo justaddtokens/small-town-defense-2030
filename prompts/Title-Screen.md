@@ -1,0 +1,9 @@
+# Paint the title background for Small Town Defense 2030
+
+Create one original 16:9 landscape game illustration with richly detailed miniature architecture. Produce finished background artwork only. No text, UI, watermark, border or annotations. Keep the upper left 45% of the image quiet and dark enough for readable menu lettering later.
+
+Compose an alpine industrial town at blue hour. Across the bottom third place autumn maples, dark conifers, a red-brick firehouse with three warm-lit bays and tiny red trucks on the right, a railway viaduct and passenger train on the left, four brick smokestacks, Art Deco office spires, warm apartments, streetlights, rooftop vents and crosswalks. Behind the town, a continuous wall of snow-tipped peaks slopes upward to the right. Use indigo shadows, sharp amber sunset rims, deep navy and a streak of coral at the horizon. Keep a bright orange explosion at the upper-right summit with sparks and dark smoke. Preserve a clear town silhouette.
+
+The firehouse rooftop has one small launcher with exactly three adjacent tubes angled up and right. Show exactly THREE small matching teal-and-cream interceptors, clearly staggered low, medium and high, with each body about 4–5% of the frame height. Each interceptor has its own narrow straight light trail returning to its own barrel. All three trails diverge slightly and remain visually distinct. No fourth rocket and no looping smoke. In the sky above, show several small dark incoming missiles with pointed noses aimed diagonally down and left toward the city. Their hot red trails extend up and right from their engines. The incoming and outgoing groups must read as opposing movements. Keep the town and the mountain as the primary subjects.
+
+Before delivering, count the three teal rockets, check that the trails meet separate tubes and confirm that approaching missile noses point at the town. Correct any mismatch. Deliver the full-resolution image without a title overlay.

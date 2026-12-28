@@ -1,0 +1,22 @@
+{
+  "name": "small-town-defense-2030",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Defend Foundry Heights through five waves in a destructible voxel town.",
+  "scripts": {
+    "build": "python build.py",
+    "build:site": "python build.py --site",
+    "rebake": "python foundry.py",
+    "start": "node server.mjs",
+    "preview": "npm run build:site && wrangler dev",
+    "check": "npm run build:site && wrangler deploy --dry-run",
+    "deploy": "npm run build:site && wrangler deploy --keep-vars"
+  },
+  "dependencies": {
+    "three": "0.174.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "wrangler": "4.177.0"
+  }
+}

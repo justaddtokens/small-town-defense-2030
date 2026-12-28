@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Small Town Defense 2030 &#183; Foundry Heights</title>
+<!-- @LICENSE@ -->
+<style>
+:root{color-scheme:dark;--a:#67f8ef;--sun:#ffce68;--small:clamp(10px,1vw,13px);--edge:clamp(15px,2.5vw,48px)}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{background:#061022;margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;color:#f1fbff;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+canvas{position:absolute;inset:0;display:block;z-index:1}#sky{z-index:0}#glass{z-index:2}body.live #glass{cursor:crosshair}
+[hidden]{display:none!important}
+header,footer,#note,#modal,#leave,#start,#status{position:fixed;z-index:4}
+header,footer{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge);pointer-events:none}
+header{top:0;height:clamp(72px,10vh,102px);background:linear-gradient(#020a1a94,transparent)}
+footer{bottom:0;height:clamp(80px,11vh,112px);background:linear-gradient(transparent,#030b1ac7 65%)}
+.row{display:flex;align-items:center;gap:12px}.right{text-align:right}.brand{font-weight:950;font-size:clamp(18px,1.8vw,30px);font-style:italic;letter-spacing:-.05em;line-height:1;transform:scaleX(1.08);transform-origin:left}
+.brand span{color:var(--a)}.over,small{font-weight:750;text-transform:uppercase;letter-spacing:.16em;color:#a4bcd4;font-size:var(--small);line-height:1.4}
+small{font-size:clamp(9px,.79vw,12px);letter-spacing:.26em;margin-top:5px;display:block}
+#logo{width:clamp(35px,3.6vw,57px);filter:drop-shadow(0 0 10px #38e7ff35)}
+#stage{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#stage b,.num{font-size:clamp(17px,1.65vw,27px);font-weight:800;line-height:1.2}
+#stage b{letter-spacing:.05em}#stage span{color:#93a6c0;font-size:75%}#track{display:flex;gap:5px;margin-top:8px;justify-content:center}
+#track i{height:4px;width:clamp(20px,2.2vw,40px);background:#394760;transform:skew(-25deg)}
+#track .past{background:#75a9b6}#track .now{background:var(--a);box-shadow:0 0 10px #5afefa55}
+#points{letter-spacing:.025em}.totals{gap:clamp(10px,1.3vw,28px)}
+button{pointer-events:auto;font:inherit;cursor:pointer;border:1px solid #8daecd61;background:#0d2036d9;color:#edfaff;font-weight:750;border-radius:11px;padding:12px 20px;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .15s,transform .15s}
+button:hover:enabled{background:#1a3a53;transform:translateY(-2px)}button:active:enabled{transform:scale(.96)}button:disabled{opacity:.42;cursor:default}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+.ico{width:42px;height:42px;padding:9px;border-radius:50%}.ico svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#sound.on{color:var(--a)}.primary{border:0;color:#03282b;background:var(--a);box-shadow:0 5px 30px #1bc6ca33;letter-spacing:.02em}
+.primary:hover:enabled{background:#b3fffa}.primary svg{fill:currentColor;width:17px;height:17px}
+#start{bottom:clamp(19px,3.3vh,44px);left:50%;transform:translateX(-50%);width:max-content}
+#start button{font-size:clamp(15px,1.2vw,20px);padding:15px 30px}
+.meter{width:clamp(172px,16vw,285px)}
+.meter .row{justify-content:space-between;gap:5px}
+.meter .num{color:#e2faff;font-size:clamp(16px,1.5vw,26px)}
+.rail{height:8px;margin-top:9px;display:flex;gap:5px;transform:skew(-15deg)}.rail i{flex:1;position:relative;display:block;background:#25384c;border-radius:2px}
+.rail em{height:100%;display:block;border-radius:2px;background:var(--a);box-shadow:0 0 12px #4af5fa5c}
+#health{background:#7aefa2;box-shadow:none}#hpRail{background:#284252;position:relative}
+#hpRail:after{content:"";position:absolute;left:75%;height:14px;top:-3px;width:2px;background:white}
+#note{pointer-events:none;bottom:clamp(86px,11vh,132px);left:50%;transform:translateX(-50%);border:1px solid #90d6fd47;padding:9px 17px;border-radius:40px;background:#061225e8;box-shadow:0 4px 20px #00102755;color:#ebfaff;width:max-content;max-width:92vw;text-align:center;font-weight:600;font-size:clamp(12px,1.05vw,17px)}
+#note b{color:var(--a)}#note.hint{bottom:4.3vh}#note:empty{display:none}
+#modal{inset:0;background:#02091d66;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);padding:12px}
+#panel{width:min(475px,98%);max-height:96vh;overflow:auto;text-align:center;background:linear-gradient(150deg,#102b42f7,#071429f7 69%);border:1px solid #8acfe050;box-shadow:0 16px 60px #0005;border-radius:24px;padding:clamp(18px,4.2vh,46px) clamp(20px,3vw,40px)}
+#panel .over{color:var(--a)}h1{font-weight:900;font-size:clamp(28px,4.5vh,46px);margin:8px 0 14px;letter-spacing:-.04em;line-height:1.1}
+p{font-size:15px;color:#c3d8ea;line-height:1.5;margin:12px 0 18px}#controls{display:grid;gap:10px}
+#fine{font-size:12px;color:#9ab3ca;margin:18px 0 0}#inspect,#again{padding:6px;background:none;border:0;color:#b7d0e6;font-size:14px}
+#leave{left:50%;transform:translateX(-50%);bottom:20px;background:#061428ed;border:1px solid #839dc166;border-radius:16px;text-align:center;padding:14px 18px;width:min(410px,95%);box-shadow:0 12px 32px #0006}
+#leave .row{justify-content:center;gap:8px}#leave button{padding:8px 12px}
+#building{font-weight:800;font-size:16px}#damage{font-size:13px;color:#c1deeb;margin:3px 0 10px}
+#phoneIntro{display:none}
+@media(max-aspect-ratio:3/4){#phoneIntro{display:block;position:fixed;z-index:2;text-align:center;top:15%;color:#e4f5ff;left:0;right:0;padding:0 24px;pointer-events:none;font-size:15px}#phoneIntro .over{color:#79ffef;margin-bottom:8px}#phoneIntro strong{display:block;font-size:24px;letter-spacing:-.04em;margin-bottom:3px}}
+#status{inset:0;background:#051628;display:grid;place-content:center;font-weight:700;color:var(--a)}
+body.inspect header,body.inspect footer,body.inspect #note{display:none}
+body.inspect #glass{cursor:grab}
+@media(max-width:760px),(max-height:560px){
+:root{--edge:14px;--small:10px}.totals,.row{gap:8px}
+header{height:56px}footer{height:60px}.meter{width:23vw}.ico{width:32px;height:32px;padding:6px}
+#logo{width:28px}.brand{font-size:16px}small{font-size:8px}.rail{margin-top:5px;height:6px}
+#points{font-size:16px}#start{bottom:12px}#start button{padding:10px 18px;font-size:14px}#note{bottom:62px;font-size:12px;padding:6px 12px}#stage b{font-size:14px}#stage span{font-size:12px}#track{margin-top:4px}#track i{height:3px;width:14px}
+.meter .over{letter-spacing:.06em}.meter .num{font-size:14px}
+}
+@media(max-width:560px){
+#logo{display:none}.brand{font-size:14px}small{font-size:7px;letter-spacing:.13em}
+#stage{left:44%}.totals{gap:5px}.totals .over{display:none}.ico{width:30px;height:30px}#points{font-size:13px}#leave{bottom:8px;padding:8px}
+.meter{width:42%}#start{bottom:94px}#note{bottom:151px;font-size:13px}#note.hint{bottom:82px}
+footer{height:78px}#stage b{font-size:12px}#stage span{font-size:10px}
+}
+@media(max-width:367px){#points{font-size:11px}.brand{font-size:11px}#stage{left:42%}.ico{width:25px;height:25px;padding:5px}small{font-size:6px}}
+@media(max-height:515px) and (min-width:561px){#note{left:15px;bottom:17%;width:19%;transform:none;border-radius:10px;font-size:11px;line-height:1.35}#note.hint{bottom:16%}#leave{bottom:8px;padding:9px}}
+#inflight{font-size:clamp(10px,.92vw,15px);color:#ff957a;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+#inflight:before{content:'';display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#ff643c;box-shadow:0 0 12px #ff5222}
+@media(max-width:940px){#inflight{display:none}}
+@media(min-width:561px) and (min-height:516px){#note:not(.hint){bottom:auto;top:max(8.72vh,62px);background:none;border:0;box-shadow:none;padding:2px;font-size:clamp(11px,1.0vw,15px);text-shadow:0 1px 5px #020c22}}
+@media(max-width:760px){.live #note.hint{display:none}}
+#leave .row{justify-content:center}
+#leave button{font-size:14px}
+#leave:after{content:'Drag to orbit   ·   Scroll to zoom';display:block;color:#92abc1;font-size:11px;margin-top:8px}
+@media (width<420px){#leave button{font-size:12px;padding:7px 9px}}
+@media (pointer:coarse){#leave:after{content:'Drag to orbit'}}
+
+#clock{font-size:clamp(15px,1.4vw,24px);color:var(--a);font-weight:800;letter-spacing:.02em;vertical-align:1px;border-left:1px solid #8dbce06b;padding-left:.68em;margin-left:.68em}
+#track .now{background:linear-gradient(90deg,var(--a) var(--progress),#476673 var(--progress));box-shadow:0 0 10px #5afefa28}
+#note .lime{color:#bdff79}#note .violet{color:#ebaffe}#note .amber{color:#ffcf74}
+#briefing{padding:12px 8px 14px;margin:2px 0 18px;border-top:1px solid #a3d6f327;border-bottom:1px solid #a3d6f327}
+#waveBrief{display:block;margin:6px 0 0;font-size:15px;line-height:1.35}
+#controls #action:disabled{background:none;color:var(--a);border:none;box-shadow:none;padding:7px;cursor:default;opacity:1}
+#controls [aria-pressed=true]::before{content:'\2713';font-weight:900}
+#holdRefit{font-size:14px;padding:7px;border:0;background:transparent;color:#a6dcef}
+#panel.refit{padding-block:clamp(15px,3.5vh,34px)}
+.refit #controls{grid-template-columns:1fr 1fr;gap:6px}
+.refit #action,.refit #bonus,.refit #again{grid-column:1/-1}
+.refit h1{font-size:clamp(24px,4vh,37px)}
+.refit #fine{margin-top:7px}.refit #report{margin:5px 0 12px}
+@media(max-width:900px),(max-height:560px){#clock{font-size:13px}#track i{width:17px}}
+@media(max-width:760px){.live #note.hint{display:block;max-width:46vw;font-size:11px;padding:6px 10px;border-radius:10px;bottom:10px}}
+@media(max-width:560px){#clock{font-size:12px;padding:0;margin:2px auto 0;border:none;display:block}#track{display:none}.live #note.hint{max-width:94vw;bottom:78px;font-size:12px}#waveBrief{font-size:14px}}
+@media(max-height:570px){.refit h1{margin:3px 0}.refit #report,.refit #fine{margin:4px 0}#briefing{padding:5px;margin:5px 0 9px}.refit #controls button{padding:6px;font-size:13px}.refit #controls{gap:2px}}
+#start #demo{background:#101e33ed;border:1px solid #f4ac67;color:#ffd596}
+@media(max-width:410px){#start button{padding:12px 9px;font-size:13px}}
+#wide{grid-column:1/-1}
+#contract,#combo,#powers{position:fixed;z-index:4;pointer-events:none;font-weight:750;background:#081728da;border:1px solid #93b1bc44;color:white}
+#contract,#combo{top:clamp(70px,9.3vh,100px);border-radius:7px;padding:6px 10px;font-size:clamp(11px,1.06vw,16px);box-shadow:0 3px 12px #00102133}
+#contract{left:var(--edge);color:#ffdb8b;display:flex;align-items:center;gap:9px}
+#contract i{display:block;width:.69em;height:.69em;transform:rotate(45deg);background:currentColor;box-shadow:0 0 8px currentColor}
+#contract.broken{color:#f59583}#combo{right:var(--edge);color:var(--a);overflow:hidden}#lifeBar{position:absolute;left:0;bottom:0;height:3px;background:currentColor}
+#powers{bottom:2.5vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px 9px;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px #0007;background:#061325f2}
+#powers button{background:transparent;padding:5px 8px;border:0;font-size:clamp(12px,1vw,17px);white-space:nowrap}
+#powers button:disabled{opacity:.74;color:#afc4d5}#powers button:enabled{color:#091928;background:#69fff3}
+#powers #crew:enabled{background:#a4f2b2}
+#powers kbd{font:inherit;font-size:.87em;border:1px solid;border-radius:4px;padding:2px 5px}
+#charge{min-width:4em;text-align:center;color:var(--a);font-size:clamp(12px,1vw,17px)}
+#powerLine{height:4px;background:var(--a);position:absolute;left:0;bottom:0;box-shadow:0 0 12px var(--a)}
+.powered #powers,.full#powers{border-color:var(--a);box-shadow:0 0 17px #69fff354}
+body.powered #glass{box-shadow:inset 0 0 105px #34faff33}
+body.live #note.hint{top:clamp(70px,9.3vh,100px);bottom:auto;left:50%;width:max-content;max-width:49vw;font-size:clamp(11px,1vw,16px);padding:6px 12px;background:#071424d4;border-radius:7px}
+footer{background:linear-gradient(transparent,#030b1afb 90%)}
+@media(max-width:900px),(max-height:560px){
+ #powers{gap:3px;padding:4px 4px 6px;bottom:10px}#powers button{font-size:11px;padding:6px 4px;gap:4px}#charge{min-width:3.35em}
+ #contract,#combo,body.live #note.hint{top:55px}
+}
+@media(max-width:730px){
+ #powers kbd{display:none}#powers button{white-space:normal;max-width:13vw}
+ #contract,#combo{top:51px;font-size:10px}body.live #note.hint{max-width:53vw;padding:4px 6px;font-size:10px}
+}
+@media(max-width:560px){
+ #powers{bottom:75px}#powers button{max-width:35vw;font-size:12px;padding:7px}
+ body.live #note.hint{top:88px;max-width:90vw}
+ #contract,#combo{top:59px}header{height:59px}
+}
+@media(max-height:620px){.refit #controls button{padding:5px}#panel.refit{max-height:97vh;overflow:auto}}
+#practice{background:#14142cf7;color:#edc7ff;border-color:#dcaafe}
+#start{display:flex;align-items:center;gap:8px}
+#start button{padding:13px clamp(10px,1.1vw,22px);font-size:clamp(13px,1.08vw,18px)}
+.drill #stage b,.drill #track{display:none}
+.drill #stage:before{content:'DRILL';font-weight:850;color:#eacabf}
+@media(max-width:960px){body:not(.live) footer{display:none}}
+@media(max-width:835px) and (min-width:561px){.meter{width:21vw}.meter .over{font-size:9px}}
+@media(max-width:560px){#start{gap:5px}#start button{font-size:11px;padding:12px 8px;gap:4px}#start button svg{width:11px}}
+@media(max-height:560px) and (min-width:561px){#start button{padding:8px 10px}}
+@media(max-height:560px) and (min-width:561px){
+ body.live #note.hint{top:auto;bottom:15.1%;left:var(--edge);transform:none;max-width:24vw;font-size:10px;padding:5px 6px}
+ #powers{bottom:5px}#contract,#combo{top:47px}
+}
+@media(max-width:560px){#powers button{white-space:nowrap;max-width:none} #powers{width:max-content;max-width:98vw}}
+
+/* Reserve center foreground for the town and the launch pad. */
+#start{bottom:27%}
+footer{background:radial-gradient(ellipse 31% 100% at 9% 93%,#020b19f7 10%,transparent),radial-gradient(ellipse 31% 100% at 91% 93%,#020b19f7 10%,transparent)}
+@media(min-aspect-ratio:6/5) and (min-width:761px){
+ #powers{left:var(--edge);bottom:clamp(70px,9.6vh,101px);transform:none;width:clamp(172px,16vw,285px);display:grid;grid-template-columns:1fr auto;gap:2px;padding:5px 5px 8px}
+ #powers button{justify-content:flex-start}
+ #charge{grid-area:1/2/3/3;min-width:3.4em}
+}
+@media(max-aspect-ratio:1.1999),(max-width:760px){
+ #powers{bottom:26%}
+ footer{background:linear-gradient(transparent,#030b1ace);height:7.5vh}
+}
+@media(max-height:560px) and (min-width:561px){
+ body.live #note.hint{bottom:auto;top:47px;left:50%;transform:translateX(-50%);max-width:46vw}
+ #powers{bottom:14%;gap:0;padding:2px 3px 5px}
+ #powers button{padding:4px}
+ footer{height:12vh}
+ .meter{width:21vw}
+}
+@media(max-width:760px) and (min-width:561px){#powers{bottom:27%}}
+@media(max-aspect-ratio:3/4){
+ body:not(.live) #note{top:27%;bottom:auto}
+ footer{background:linear-gradient(transparent,#030b1af2 50%)}
+}
+.brand{font-size:clamp(14px,1.47vw,26px);text-transform:uppercase;white-space:nowrap;transform:none}
+.brand b{display:inline-block;background:var(--a);color:#031a30;font-size:.81em;letter-spacing:0;line-height:1.04;padding:.1em .3em;border-radius:3px;transform:skewX(-8deg)}
+#mixControls{margin:0 0 15px;padding:8px 13px;border:1px solid #89b5d341;background:#031424a8;border-radius:12px}
+#mixControls label{display:grid;grid-template-columns:4.6em 1fr 3.35em;gap:8px;align-items:center;font-size:14px;font-weight:650;text-align:left;min-height:34px}
+#mixControls input{min-width:0;width:100%;cursor:pointer;accent-color:var(--a)}
+#mixControls output{text-align:right;color:var(--a);font-variant-numeric:tabular-nums}
+@media(max-width:855px){.brand{font-size:clamp(10px,1.58vw,14px)}}
+@media(max-width:560px){.brand{font-size:clamp(11px,3.05vw,14px);white-space:normal;position:relative}.brand span{display:block}.brand b{position:absolute;left:5.65em;top:0;font-size:.72em}}
+@media(max-height:620px){#mixControls{margin-bottom:8px;padding:3px 10px}#mixControls label{min-height:25px}}
+@STYLE@
+</style></head>
+<body>
+<canvas id="sky"></canvas><canvas id="glass" aria-label="Playfield. Click ahead of red missiles to launch an interceptor."></canvas>
+<header><div class="row"><svg id="logo" viewBox="0 0 48 51" aria-hidden="true"><path fill="#032d45" stroke="#74f6ef" stroke-width="3" d="M24 2 45 10 42 30 24 49 6 30 3 10Z"/><path fill="#81fff6" d="m6 27 11-12 4 5L27 9l15 19-16-9-4 9-6-5z"/><path fill="#e1ffff" d="m12 30 12 6 12-6-12 13z"/></svg><div><div class="brand">Small Town <span>Defense</span> <b>2030</b></div><small>Foundry Heights</small></div></div>
+<div id="stage"><b>WAVE <strong id="wave">01</strong> <span id="waveTotal">/ 05</span></b> <time aria-label="Match time left" id="clock">5:00</time><div id="track"><i class="now"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="row totals"><div id="inflight"></div><div class="right"><div class="over">Score</div><div class="num" id="points">000000</div></div>
+<button class="ico" id="sound" title="Sound (M)" aria-label="Enable sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="soundPath" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+<button class="ico" id="pause" title="Pause (Space)" aria-label="Pause" disabled><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button></div></header>
+<footer><div class="meter"><div class="row"><div class="over">Town integrity</div><div id="healthText" class="num">100%</div></div><div class="rail" id="hpRail"><em id="health" style="width:100%"></em></div></div>
+<div class="meter"><div class="row"><div class="over">Interceptors</div><div id="ammo" class="num">5 / 5</div></div><div class="rail" id="cells"></div></div></footer>
+<div id="contract" hidden><i></i><span id="landmark"></span></div>
+<div id="combo" hidden><span id="chain"></span><div><i id="lifeBar"></i></div></div>
+<div id="powers" hidden>
+ <button id="drive" title="Instant reload, faster firing and 35% wider blasts for 5 seconds"><kbd>E</kbd><span id="boostName">Overdrive</span></button>
+ <strong id="charge"></strong>
+ <button id="crew" title="Restore the most damaged burning building"><kbd>F</kbd><span id="crewName">Fire crews</span></button>
+ <div id="powerLine"></div>
+</div>
+<div id="note"></div>
+<div id="outages" hidden></div>
+<div id="waveIntro" hidden><span id="introLabel"></span><strong id="introName"></strong></div>
+<div id="start" hidden>
+ <div id="poster"></div><div id="glow"></div><div id="embers"></div>
+ <section id="playMenu">
+  <div id="wordmark" aria-label="Small Town Defense 2030">
+   <div class="kicker"><i></i> Foundry Heights <i></i></div>
+   <div class="smallTown"><span>Small Town</span></div>
+   <div class="defense"><span>Defense</span></div>
+   <div class="year"><i></i>2030<i></i></div>
+  </div>
+  <div id="playChoices">
+   <p id="pitch">By 2030, even a small town needs rocket launchers.<br>Tonight, you’re on watch.</p>
+   <nav id="modes" aria-label="Mode"><button data-mode="casual">Casual</button><button data-mode="normal">Normal</button><button data-mode="hard">Hard</button><button data-mode="daily">Daily</button><button data-mode="survival" id="survival">Survival</button></nav>
+   <div id="modeDesc"></div>
+   <div class="menuActions"><button class="primary" id="begin"><svg viewBox="0 0 20 20"><path d="M3 1.5 19 10 3 18.5Z"/></svg><span id="playText">Start defense</span></button><button id="records">High scores</button></div>
+   <div id="training"><button id="guide">How to play</button><button id="practice">Carrier drill</button><button id="demo">Impact demo</button></div>
+  </div>
+ </section>
+</div>
+<dialog id="leaders"><div class="over" id="boardName"></div><h2>High scores</h2><div class="row"><button id="localTab">On device</button><button id="globalTab" hidden>Global</button></div><div id="scores"></div><button id="closeBoard">Back</button></dialog>
+<dialog id="manual"><div class="over">Foundry Heights &nbsp; / &nbsp; Watch manual</div><h2>Protect your town</h2>
+<p>Click or tap a rocket above the peaks. Hold to keep firing. Catch a group in one blast to score more. Keep town integrity at 75% or higher.</p>
+<p>Protect the gold diamond for 1,500 points and half a charge. Four quick stops raise your multiplier. At full power, press <b>E</b> for Overdrive or <b>F</b> to rebuild a burning site.</p>
+<div id="guideSites"></div>
+<p>Choose one upgrade between waves. Repair a service to bring it back online. Hard mode allows three repairs total, including fire crews.</p>
+<p>Finish five waves to unlock Survival. Earn Silver for a win, Gold with 90% integrity, or Platinum with 97.5% and four protected sites. Stop at least one threat and reach wave three for Bronze.</p>
+<p>Space pauses. M toggles sound. Inspect damage while paused to orbit the town. Choose Replay wave to see all the damage across town.</p><button id="guideBack" class="primary">Got it</button></dialog>
+<div id="modal" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+<div class="over" id="eyebrow"></div><h1 id="heading"></h1><p id="report"></p><div id="serviceReport" hidden></div>
+<div id="debrief" hidden><div class="row"><strong id="medal"></strong><span id="unlock"></span></div>
+<div id="compare"><img id="after" alt="Town after the attack"><img id="before" alt="Town before the attack"><b>Before</b><b>After</b><i></i><input type="range" id="wipe" aria-label="Compare town before and after" value="45" min="0" max="100"></div>
+<div class="row"><button id="expand">Aerial view</button><button id="endRecords">High scores</button><button id="submitScore" hidden></button></div></div><div id="mixControls" hidden>
+ <label>Effects<input type="range" min="0" max="100" step="1" id="effectsVolume"><output id="effectsValue" for="effectsVolume"></output></label>
+ <label>Music<input type="range" min="0" max="100" step="1" id="musicVolume"><output id="musicValue" for="musicVolume"></output></label>
+</div><div id="briefing" hidden><span class="over" id="nextWave"></span><strong id="waveBrief"></strong></div><div id="controls">
+<button id="retry" class="primary" hidden>Play again</button><button id="action" class="primary"></button><button id="bonus"></button><button id="wide" hidden>Widen interceptor blasts</button><button id="holdRefit" hidden>Pause countdown</button><button id="highlight" hidden>Replay wave</button><button id="inspect">Inspect damage</button><button id="again">Restart defense</button></div><p id="fine"></p></section></div>
+<div id="phoneIntro"><div class="over">Defense mission</div><strong>Defend the city</strong>Keep 75% integrity through five waves.</div>
+<div id="leave" hidden><div id="building"></div><div id="damage"></div><div class="row"><button id="prev" aria-label="Previous building">←</button><button id="repeatDemo" class="primary" hidden>Run again</button><button id="back">Back</button><button id="next" aria-label="Next building">→</button></div></div>
+<section id="recap" hidden aria-label="Wave damage replay">
+ <div id="filmHeading"><div id="filmLabel"></div><strong id="filmTitle"></strong><div id="filmSummary"></div></div>
+ <div id="filmReadout"><div id="filmStat"></div><span id="filmCount"></span> <small>voxels lost</small></div>
+ <div id="filmConsole">
+  <div id="filmLine"><div id="filmFill"></div><div id="filmTicks"></div></div>
+  <div id="filmButtons"><button id="filmRestart">Restart replay</button>
+  <button id="filmPlay" title="Space">Pause</button><button id="filmSkip" title="Escape">Skip replay</button></div>
+ </div>
+</section>
+<div id="status">Preparing Small Town Defense 2030…</div>
+<script id="soundBank" type="application/json">@AUDIO@</script>
+<script id="cityFaces" type="application/octet-stream">@CITY@</script>
+<script id="volumes" type="application/json">@LAYOUT@</script><script id="solids" type="application/octet-stream">@SOLIDS@</script><script id="horizon" type="application/octet-stream">@PANORAMA@</script>
+<script>@GAME@</script></body></html>
